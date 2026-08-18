@@ -9,10 +9,10 @@ asyncpg==0.29.0
 alembic==1.13.2
 
 # Redis
-redis[hnsw]==5.0.8
+redis==5.0.8
 
 # LLM
-anthropic==0.34.2
+anthropic>=0.40.0
 
 # Embeddings
 sentence-transformers==3.1.1
