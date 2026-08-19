@@ -30,16 +30,16 @@ User Query
 
 ### Key Design Decisions
 
-| Decision | Rationale |
-|---|---|
-| **Local embeddings** (`all-MiniLM-L6-v2`) | Runs inside the container — zero cost, no external API dependency |
-| **Pluggable LLM providers** | `llm.py` re-exports `call_llm` from the active provider. Switching LLMs = one import line change |
-| **OpenRouter as active LLM** | Routes to 200+ models under one API key; model switchable via `OPENROUTER_MODEL` env var |
-| **Anthropic kept as alternative** | `llm_anthropic.py` is ready — activate by changing one line in `llm.py` |
-| **Separate Redis indexes** | `semantic_cache_idx` for Q&A cache; `rag_products_idx` for products — keeps concerns isolated |
-| **Cache-first even for product queries** | Semantic cache is checked before RAG runs — repeated product questions skip the full pipeline |
-| **Synchronous audit log** | Written before the response is returned — guarantees 100% capture rate |
-| **Similarity threshold = 0.90** | Tunable via `SIMILARITY_THRESHOLD` env var. Uses cosine distance → `similarity = 1 - distance` |
+| Decision                                  | Rationale                                                                                        |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Local embeddings** (`all-MiniLM-L6-v2`) | Runs inside the container — zero cost, no external API dependency                                |
+| **Pluggable LLM providers**               | `llm.py` re-exports `call_llm` from the active provider. Switching LLMs = one import line change |
+| **OpenRouter as active LLM**              | Routes to 200+ models under one API key; model switchable via `OPENROUTER_MODEL` env var         |
+| **Anthropic kept as alternative**         | `llm_anthropic.py` is ready — activate by changing one line in `llm.py`                          |
+| **Separate Redis indexes**                | `semantic_cache_idx` for Q&A cache; `rag_products_idx` for products — keeps concerns isolated    |
+| **Cache-first even for product queries**  | Semantic cache is checked before RAG runs — repeated product questions skip the full pipeline    |
+| **Synchronous audit log**                 | Written before the response is returned — guarantees 100% capture rate                           |
+| **Similarity threshold = 0.90**           | Tunable via `SIMILARITY_THRESHOLD` env var. Uses cosine distance → `similarity = 1 - distance`   |
 
 ### LLM Provider System
 
@@ -57,12 +57,11 @@ To switch models without any code change, just update `.env`:
 
 ```bash
 # Free models (no credits required):
-OPENROUTER_MODEL=microsoft/gpt-oss-120b:free
-OPENROUTER_MODEL=meta-llama/llama-3.1-8b-instruct:free
+OPENROUTER_MODEL=qwen/qwen3.8-27b
 
 # Paid models (requires OpenRouter credits):
 OPENROUTER_MODEL=anthropic/claude-3.5-haiku
-OPENROUTER_MODEL=openai/gpt-4o-mini
+OPENROUTER_MODEL=microsoft/gpt-oss-120b
 ```
 
 ### Audit Log Schema
@@ -216,11 +215,13 @@ This project relies on **Redis Search** (the `FT.CREATE` / `FT.SEARCH` commands)
 Redis Cloud's free tier and standard plans **do not enable the RedisSearch module by default**. If your Redis instance does not have the module, the app will fail at startup when trying to create the vector indexes.
 
 **Symptoms:**
+
 ```
 redis.exceptions.ResponseError: ERR unknown command 'FT.CREATE'
 ```
 
 **Workarounds:**
+
 - Use a Redis Cloud plan that explicitly includes the **Redis Stack** add-on (paid)
 - Run Redis Stack locally: `docker run -p 6379:6379 redis/redis-stack-server`
 - **Switch to Valkey** (recommended — see below)
@@ -233,13 +234,13 @@ redis.exceptions.ResponseError: ERR unknown command 'FT.CREATE'
 
 ### Why Valkey over Redis?
 
-| | Redis | Valkey |
-|---|---|---|
-| **License** | SSPL / RSALv2 (proprietary) | BSD 3-Clause (fully open source) |
-| **Maintained by** | Redis Ltd. | Linux Foundation |
-| **API compatibility** | — | 100% Redis-compatible |
-| **Vector search** | Requires Redis Stack module | Supported via compatible modules |
-| **Cloud availability** | Redis Cloud (paid for modules) | Multiple open-source providers |
+|                        | Redis                          | Valkey                           |
+| ---------------------- | ------------------------------ | -------------------------------- |
+| **License**            | SSPL / RSALv2 (proprietary)    | BSD 3-Clause (fully open source) |
+| **Maintained by**      | Redis Ltd.                     | Linux Foundation                 |
+| **API compatibility**  | —                              | 100% Redis-compatible            |
+| **Vector search**      | Requires Redis Stack module    | Supported via compatible modules |
+| **Cloud availability** | Redis Cloud (paid for modules) | Multiple open-source providers   |
 
 ### Using Valkey locally
 
@@ -254,10 +255,10 @@ Or update `docker-compose.yml`:
 
 ```yaml
 services:
-  valkey:
-    image: valkey/valkey:latest
-    ports:
-      - "6379:6379"
+    valkey:
+        image: valkey/valkey:latest
+        ports:
+            - "6379:6379"
 ```
 
 Then update `.env`:
