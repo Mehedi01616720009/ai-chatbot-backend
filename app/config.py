@@ -8,6 +8,11 @@ class Settings(BaseSettings):
 
     # Anthropic
     anthropic_api_key: str
+    anthropic_model: str = "claude-3-5-haiku-20241022"
+
+    # OpenRouter
+    openrouter_api_key: str
+    openrouter_model: str = "anthropic/claude-3-5-haiku-20241022"
 
     # Database
     database_url: str

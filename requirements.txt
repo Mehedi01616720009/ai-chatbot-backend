@@ -13,6 +13,7 @@ redis==5.0.8
 
 # LLM
 anthropic>=0.40.0
+openai>=1.35.0
 
 # Embeddings
 sentence-transformers==3.1.1

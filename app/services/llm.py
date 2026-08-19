@@ -1,32 +1,23 @@
 """
-Anthropic Claude LLM wrapper.
-Builds a grounded prompt from RAG context and returns the model's answer.
+LLM provider selector.
+
+This module exposes a single `call_llm` function to the rest of the app.
+To switch the active LLM provider, change the import below — nothing else
+in the codebase needs to change.
+
+Available providers:
+    from app.services.llm_openrouter import call_llm   ← OpenRouter (active)
+    from app.services.llm_anthropic import call_llm    ← Anthropic Claude (direct)
+
+Each provider module implements the same interface:
+    call_llm(query: str, context: str) -> str
 """
 
-import anthropic
+# ── Active provider ───────────────────────────────────────────────────────────
+from app.services.llm_openrouter import call_llm  # noqa: F401
 
-from app.config import settings
+# To switch to Anthropic, replace the line above with:
+# from app.services.llm_anthropic import call_llm  # noqa: F401
+# ─────────────────────────────────────────────────────────────────────────────
 
-_client = anthropic.Anthropic(api_key=settings.anthropic_api_key)
-
-SYSTEM_PROMPT = """You are a helpful merchant assistant. \
-Answer the user's question using ONLY the product information provided below. \
-Do not hallucinate or invent products not listed in the context. \
-If the answer cannot be found in the context, say so clearly.
-
-PRODUCT CONTEXT:
-{context}"""
-
-
-def call_llm(query: str, context: str) -> str:
-    """
-    Call Anthropic Claude with the user query grounded by RAG context.
-    Returns the assistant's response as a plain string.
-    """
-    message = _client.messages.create(
-        model="claude-3-5-haiku-20241022",
-        max_tokens=1024,
-        system=SYSTEM_PROMPT.format(context=context),
-        messages=[{"role": "user", "content": query}],
-    )
-    return message.content[0].text
+__all__ = ["call_llm"]
