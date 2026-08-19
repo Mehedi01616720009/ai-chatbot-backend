@@ -12,8 +12,8 @@ To activate: in llm.py, change the import to:
     from app.services.llm_openrouter import call_llm
 
 Model examples (set OPENROUTER_MODEL in .env):
-    anthropic/claude-3-5-haiku-20241022   ← default (fast, cheap)
-    anthropic/claude-3-5-sonnet-20241022  ← smarter
+    anthropic/claude-3.5-haiku        ← default (fast, cheap)
+    anthropic/claude-3.5-sonnet       ← smarter
     openai/gpt-4o-mini
     openai/gpt-4o
     google/gemini-flash-1.5

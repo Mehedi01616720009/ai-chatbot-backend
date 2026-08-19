@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # OpenRouter
     openrouter_api_key: str
-    openrouter_model: str = "anthropic/claude-3-5-haiku-20241022"
+    openrouter_model: str = "anthropic/claude-3.5-haiku"
 
     # Database
     database_url: str

@@ -16,6 +16,7 @@ app = FastAPI(
     title="FDE Chatbot API",
     description="Semantic caching + RAG-grounded AI chatbot backend",
     version="1.0.0",
+    redoc_url=None,
 )
 
 
