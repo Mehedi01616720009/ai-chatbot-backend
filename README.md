@@ -125,17 +125,25 @@ curl -X POST http://localhost:8000/api/v1/chat \
   -d '{"query": "Do you have blue t-shirts in stock?"}'
 ```
 
-**Response:**
+**Response (LLM path — first time):**
 
 ```json
 {
-    "answer": "Yes, we carry the Navy Blue T-Shirt (SKU: TS-002) priced at $21.99 with 150 units in stock.",
+    "answer": "The provided product information doesn't include an ordering or checkout process.\n\nThe only pants listed are:\n\n- **Black Slim Jeans**\n- **SKU:** JN-001\n- **Price:** 49.99\n- **Stock:** 80\n- **Delivery Charge:** 5\n\nIf you want to order this item, please confirm the quantity you need.",
     "served_from": "llm",
-    "latency_ms": 843
+    "latency_ms": 1843
 }
 ```
 
-Send the same (or similar) question again → `served_from: "cache"`.
+Send the same (or similar) question again → `served_from: "cache"` and much lower latency:
+
+```json
+{
+    "answer": "The provided product information doesn't include an ordering or checkout process.\n\nThe only pants listed are:\n\n- **Black Slim Jeans**\n- **SKU:** JN-001\n- **Price:** 49.99\n- **Stock:** 80\n- **Delivery Charge:** 5\n\nIf you want to order this item, please confirm the quantity you need.",
+    "served_from": "cache",
+    "latency_ms": 262
+}
+```
 
 ---
 
@@ -157,9 +165,25 @@ curl -X POST http://localhost:8000/api/v1/inventory/ingest \
 }
 ```
 
----
+## Cache Event Logging
 
-### `GET /api/v1/chat/audit-logs`
+Every chat request emits one of the following log lines:
+
+```
+# Served from semantic cache
+INFO CACHE_HIT  | latency=262ms | query='How do I order a pant?'
+
+# Not in cache — routed to LLM
+INFO CACHE_MISS | routing to LLM | query='What blue t-shirts do you have?'
+
+# After inventory re-ingest — stale cache cleared automatically
+INFO CACHE_INVALIDATED | inventory re-ingested | 15 products loaded | 8 cache entries cleared
+```
+
+> `CACHE_INVALIDATED` is triggered automatically every time `/api/v1/inventory/ingest` is called.
+> Old Q&A cache entries are flushed so users never get answers about stale product data.
+
+---
 
 Paginated audit log viewer.
 

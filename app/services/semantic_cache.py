@@ -97,3 +97,17 @@ async def store_in_cache(
             "embedding": embedding_to_bytes(embedding),
         },
     )
+
+
+async def flush_cache(client: aioredis.Redis) -> int:
+    """
+    Delete ALL entries from the semantic cache.
+    Called after inventory re-ingest so stale product Q&A pairs
+    are not served from cache with outdated data.
+    Returns the number of keys deleted.
+    """
+    keys = await client.keys(f"{CACHE_PREFIX}*")
+    if keys:
+        await client.delete(*keys)
+    return len(keys)
+

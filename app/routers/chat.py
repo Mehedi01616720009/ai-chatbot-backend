@@ -5,6 +5,7 @@ Full flow: embed → semantic cache → RAG → LLM → cache write → audit lo
 GET /api/v1/chat/audit-logs — paginated audit log viewer
 """
 
+import logging
 import time
 
 import redis.asyncio as aioredis
@@ -17,6 +18,8 @@ from app.models.audit_log import AuditLog
 from app.schemas.chat import AuditLogEntry, AuditLogListResponse, ChatRequest, ChatResponse
 from app.services import audit, llm, rag, semantic_cache
 from app.services.embedding import get_embedding
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/chat", tags=["Chat"])
 
@@ -41,9 +44,11 @@ async def chat(
     if cached_answer:
         latency = int((time.monotonic() - start) * 1000)
         await audit.log_interaction(db, body.query, cached_answer, "cache", latency)
+        logger.info("CACHE_HIT | latency=%dms | query=%r", latency, body.query[:80])
         return ChatResponse(answer=cached_answer, served_from="cache", latency_ms=latency)
 
     # 3. Cache miss — retrieve RAG context and call LLM
+    logger.info("CACHE_MISS | routing to LLM | query=%r", body.query[:80])
     context = await rag.retrieve_context(redis_client, embedding)
     answer = llm.call_llm(body.query, context)
 

@@ -20,7 +20,11 @@ def _load_model() -> SentenceTransformer:
 def get_embedding(text: str) -> list[float]:
     """Return a normalized float32 embedding vector for the given text."""
     model = _load_model()
-    embedding: np.ndarray = model.encode(text, normalize_embeddings=True)
+    embedding: np.ndarray = model.encode(
+        text,
+        normalize_embeddings=True,
+        show_progress_bar=False,  # suppress tqdm noise in Docker logs
+    )
     return embedding.astype(np.float32).tolist()
 
 

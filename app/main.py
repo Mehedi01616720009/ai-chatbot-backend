@@ -3,8 +3,23 @@ FastAPI application entry point.
 Handles startup/shutdown of Redis connection and DB table creation.
 """
 
+import logging
+import sys
+
 import redis.asyncio as aioredis
 from fastapi import FastAPI
+
+# Configure root logger with a real StreamHandler.
+# logging.getLogger().setLevel(INFO) alone is not enough — without a handler,
+# Python's lastResort handler silently drops INFO messages.
+# basicConfig adds a StreamHandler to root if none exist, which persists
+# through uvicorn's logging setup (uvicorn only touches its own loggers).
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(levelname)s:%(name)s: %(message)s",
+    stream=sys.stdout,
+    force=True,  # override any pre-existing root config
+)
 
 from app.config import settings
 from app.database import Base, engine
